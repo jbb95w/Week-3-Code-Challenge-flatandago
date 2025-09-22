@@ -1,4 +1,4 @@
-
+// Selecting DOM elements
 const title = document.getElementById("title");
 const poster = document.getElementById("poster");
 const runtime = document.getElementById("runtime");
@@ -7,7 +7,6 @@ const description = document.getElementById("description");
 const availableTickets = document.getElementById("available-tickets");
 const buyticketButton = document.getElementById("buy-ticket");
 const filmList = document.getElementById("films");
-const filmDetails = document.getElementById("film-details");
 
 //i fetch the films from my json server localhost:3000
 fetch('http://localhost:3000/films')
@@ -39,16 +38,26 @@ function showFilmDetails(film) {
     const ticketsAvailable = film.capacity - film.tickets_sold;
     availableTickets.textContent = ticketsAvailable > 0 ? ticketsAvailable : "Sold Out";
     buyticketButton.disabled = ticketsAvailable <= 0;
-    buyticketButton.textContent = ticketsAvailable > 0 ? "Buy Ticket" : "no ticket avialble u faggot";
+    buyticketButton.textContent = ticketsAvailable > 0 ? "Buy Ticket" : "No tickets available, oops!";
 
     // Remove previous click listeners to avoid multiple reocurring
     buyticketButton.onclick = () => {
+        //   event.preventDefault();
         if (film.tickets_sold < film.capacity) {
             film.tickets_sold += 1;
             const remaining = film.capacity - film.tickets_sold;
             availableTickets.textContent = remaining > 0 ? remaining : "Sold Out";
-            newBuyButton.disabled = remaining <= 0;
-            newBuyButton.textContent = remaining > 0 ? "Buy Ticket" : "Sold Out faggot";
+            buyticketButton.disabled = remaining <= 0;
+            buyticketButton.textContent = remaining > 0 ? "Buy Ticket" : "Sold Out oops";
+            // Update the film list item's class if sold out
+            const filmItems = document.querySelectorAll('.film-item');
+            filmItems.forEach(li => {
+                if (li.textContent === film.title) {
+                    if (remaining <= 0) {
+                        li.classList.add('sold-out');
+                    }
+                }
+            });
             // Optionally, update server with PATCH request
             fetch(`http://localhost:3000/films/${film.id}`, {
                 method: 'PATCH',
