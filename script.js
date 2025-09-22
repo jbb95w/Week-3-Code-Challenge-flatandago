@@ -35,22 +35,20 @@ function showFilmDetails(film) {
     runtime.textContent = `${film.runtime} minutes`;
     showtime.textContent = film.showtime;
     description.textContent = film.description;
+    // Calculate and display available tickets
     const ticketsAvailable = film.capacity - film.tickets_sold;
     availableTickets.textContent = ticketsAvailable > 0 ? ticketsAvailable : "Sold Out";
     buyticketButton.disabled = ticketsAvailable <= 0;
     buyticketButton.textContent = ticketsAvailable > 0 ? "Buy Ticket" : "no ticket avialble u faggot";
 
     // Remove previous click listeners to avoid multiple reocurring
-    const newBuyButton = buyButton.cloneNode(true);
-    buyButton.parentNode.replaceChild(newBuyButton, buyButton);
-
-    newBuyButton.addEventListener('click', () => {
+    buyticketButton.onclick = () => {
         if (film.tickets_sold < film.capacity) {
             film.tickets_sold += 1;
             const remaining = film.capacity - film.tickets_sold;
             availableTickets.textContent = remaining > 0 ? remaining : "Sold Out";
             newBuyButton.disabled = remaining <= 0;
-            newBuyButton.textContent = remaining > 0 ? "Buy Ticket" : "Sold Out";
+            newBuyButton.textContent = remaining > 0 ? "Buy Ticket" : "Sold Out faggot";
             // Optionally, update server with PATCH request
             fetch(`http://localhost:3000/films/${film.id}`, {
                 method: 'PATCH',
@@ -58,6 +56,6 @@ function showFilmDetails(film) {
                 body: JSON.stringify({ tickets_sold: film.tickets_sold })
             });
         }
-    });
+    };
 }
 
